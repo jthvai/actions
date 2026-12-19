@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: CC0-1.0
+name: Prune ghcr.io
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *" # daily
+
+jobs:
+  clean:
+    runs-on: ubuntu-26.04
+    permissions:
+      packages: write
+    steps:
+      - name: snok/container-retention-policy
+        uses: snok/container-retention-policy@d3bdcf5ce9b05f685154e4a16c39233b245e3d53 # v3.1.0
+        with:
+          account: user
+          token: ${{ secrets.PRUNE_GHCR_PAT }}
+          image-names: "forgejo"
+          cut-off: 1w
+          keep-n-most-recent: 3
